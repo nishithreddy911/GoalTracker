@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: goalflow-backend
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/${DB_NAME}?sslmode=${DB_SSL_MODE:require}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# JWT Configuration
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-expiration: ${JWT_ACCESS_EXPIRY:86400000}    # 24 hours
+    refresh-token-expiration: ${JWT_REFRESH_EXPIRY:604800000}  # 7 days
+
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost,https://goalflow-frontend.onrender.com}
+
+# Logging
+logging:
+  level:
+    com.goalflow: ${LOG_LEVEL:DEBUG}
+    org.springframework.security: INFO

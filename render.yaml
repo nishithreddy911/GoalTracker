@@ -1,0 +1,39 @@
+services:
+  # --- Backend: Spring Boot Web Service ---
+  - type: web
+    name: goalflow-backend
+    runtime: docker
+    dockerfilePath: ./goalflow-backend/Dockerfile
+    dockerContext: ./goalflow-backend
+    region: singapore
+    plan: free
+    envVars:
+      - key: DB_HOST
+        value: ep-spring-firefly-ao145k81.c-2.ap-southeast-1.aws.neon.tech
+      - key: DB_NAME
+        value: neondb
+      - key: DB_USER
+        value: neondb_owner
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://goalflow-frontend.onrender.com
+      - key: SERVER_PORT
+        value: "8080"
+
+  # --- Frontend: Angular Static Site ---
+  - type: web
+    name: goalflow-frontend
+    runtime: static
+    buildCommand: cd goalflow-frontend && npm ci && npm run build -- --configuration production
+    staticPublishPath: goalflow-frontend/dist/goalflow-frontend/browser
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
