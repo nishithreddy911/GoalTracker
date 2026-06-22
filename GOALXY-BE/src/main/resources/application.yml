@@ -1,6 +1,6 @@
 spring:
   application:
-    name: goalflow-backend
+    name: goalxy-backend
 
   datasource:
     url: jdbc:postgresql://${DB_HOST}:5432/${DB_NAME}?sslmode=${DB_SSL_MODE:require}
@@ -33,7 +33,7 @@ app:
     refresh-token-expiration: ${JWT_REFRESH_EXPIRY:604800000}  # 7 days
 
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost,https://goalflow-frontend.onrender.com}
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost,https://goalxy.onrender.com}
 
 # Logging
 logging:

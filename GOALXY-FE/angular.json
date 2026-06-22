@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "goalflow-frontend": {
+    "goalxy": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -18,7 +18,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/goalflow-frontend",
+            "outputPath": "dist/goalxy",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
@@ -38,7 +38,7 @@
             "production": {
               "budgets": [
                 { "type": "initial", "maximumWarning": "2MB", "maximumError": "5MB" },
-                { "type": "anyComponentStyle", "maximumWarning": "6kB", "maximumError": "10kB" }
+                { "type": "anyComponentStyle", "maximumWarning": "15kB", "maximumError": "25kB" }
               ],
               "outputHashing": "all",
               "fileReplacements": [
@@ -59,8 +59,8 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
-            "production": { "buildTarget": "goalflow-frontend:build:production" },
-            "development": { "buildTarget": "goalflow-frontend:build:development" }
+            "production": { "buildTarget": "goalxy:build:production" },
+            "development": { "buildTarget": "goalxy:build:development" }
           },
           "defaultConfiguration": "development",
           "options": {

@@ -1,10 +1,10 @@
 services:
   # --- Backend: Spring Boot Web Service ---
   - type: web
-    name: goalflow-backend
+    name: goalxy-backend
     runtime: docker
-    dockerfilePath: ./goalflow-backend/Dockerfile
-    dockerContext: ./goalflow-backend
+    dockerfilePath: ./GOALXY-BE/Dockerfile
+    dockerContext: ./GOALXY-BE
     region: singapore
     plan: free
     envVars:
@@ -19,16 +19,16 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://goalflow-frontend.onrender.com
+        value: https://goalxy.onrender.com
       - key: SERVER_PORT
         value: "8080"
 
   # --- Frontend: Angular Static Site ---
   - type: web
-    name: goalflow-frontend
+    name: goalxy
     runtime: static
-    buildCommand: cd goalflow-frontend && npm ci && npm run build -- --configuration production
-    staticPublishPath: goalflow-frontend/dist/goalflow-frontend/browser
+    buildCommand: cd GOALXY-FE && npm ci && npm run build -- --configuration production
+    staticPublishPath: GOALXY-FE/dist/goalxy/browser
     headers:
       - path: /*
         name: Cache-Control

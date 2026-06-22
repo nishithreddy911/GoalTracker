@@ -10,8 +10,8 @@ RUN mvn package -DskipTests -B
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-RUN addgroup -S goalflow && adduser -S goalflow -G goalflow
-USER goalflow
+RUN addgroup -S goalxy && adduser -S goalxy -G goalxy
+USER goalxy
 
 COPY --from=build /app/target/*.jar app.jar
 
