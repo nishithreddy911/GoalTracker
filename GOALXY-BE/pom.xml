@@ -12,9 +12,9 @@
     </parent>
 
     <groupId>com.goalflow</groupId>
-    <artifactId>goalflow-backend</artifactId>
+    <artifactId>goalxy-backend</artifactId>
     <version>1.0.0</version>
-    <name>GoalFlow Backend</name>
+    <name>GoalXY Backend</name>
     <description>Goal and Habit Tracking Platform - Backend API</description>
 
     <properties>
