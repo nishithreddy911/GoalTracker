@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -79,7 +80,7 @@ public class DashboardService {
      */
     private HabitStats calculateHabitStats(Habit habit, Goal goal) {
         LocalDate startDate = goal.getStartDate();
-        LocalDate endDate = goal.getEndDate().isBefore(LocalDate.now()) ? goal.getEndDate() : LocalDate.now();
+        LocalDate endDate = goal.getEndDate().isBefore(LocalDate.now(ZoneId.of("Asia/Kolkata"))) ? goal.getEndDate() : LocalDate.now(ZoneId.of("Asia/Kolkata"));
 
         int expectedLogs = calculateExpectedLogs(habit, startDate, endDate);
 
@@ -162,7 +163,7 @@ public class DashboardService {
                 .collect(Collectors.toSet());
 
         int streak = 0;
-        LocalDate checkDate = LocalDate.now();
+        LocalDate checkDate = LocalDate.now(ZoneId.of("Asia/Kolkata"));
 
         while (completedDates.contains(checkDate)) {
             streak++;
@@ -232,7 +233,7 @@ public class DashboardService {
 
         if (habitIds.isEmpty()) return trends;
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d");
 
         for (int i = weeks - 1; i >= 0; i--) {
@@ -266,7 +267,7 @@ public class DashboardService {
 
         if (habitIds.isEmpty()) return heatmap;
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
         LocalDate startDate = today.minusDays(364);
 
         List<Object[]> results = habitLogRepository.countCompletedByDateRange(

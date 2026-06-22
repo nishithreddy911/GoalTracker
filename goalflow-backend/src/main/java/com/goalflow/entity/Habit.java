@@ -40,6 +40,10 @@ public class Habit {
     @Builder.Default
     private Integer targetPerPeriod = 1;
 
+    @Column(name = "icon")
+    @Builder.Default
+    private String icon = "task_alt";
+
     @Column(name = "editable_count", nullable = false)
     @Builder.Default
     private Integer editableCount = 1;
@@ -47,6 +51,10 @@ public class Habit {
     @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<HabitLog> logs = new ArrayList<>();
+
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<AttendanceWindow> attendanceWindows = new ArrayList<>();
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

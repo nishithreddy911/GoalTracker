@@ -38,6 +38,7 @@ export interface Goal {
   createdAt: string;
   habitCount: number;
   progressPercentage: number;
+  attendanceLevel: 'GOAL' | 'HABIT';
   attendanceWindows?: AttendanceWindow[];
 }
 
@@ -47,6 +48,7 @@ export interface GoalRequest {
   startDate: string;
   durationValue: number;
   durationUnit: DurationUnit;
+  attendanceLevel: 'GOAL' | 'HABIT';
   attendanceWindows?: AttendanceWindowRequest[];
 }
 
@@ -60,13 +62,15 @@ export interface Habit {
   id: number;
   goalId: number;
   title: string;
-  description: string;
+  description?: string;
   frequencyType: FrequencyType;
   targetPerPeriod: number;
   editableCount: number;
+  icon?: string;
   createdAt: string;
   completionPercentage: number;
   currentStreak: number;
+  attendanceWindows?: AttendanceWindow[];
 }
 
 export interface HabitRequest {
@@ -75,6 +79,8 @@ export interface HabitRequest {
   description: string;
   frequencyType: FrequencyType;
   targetPerPeriod: number;
+  icon?: string;
+  attendanceWindows?: AttendanceWindowRequest[];
 }
 
 export interface AttendanceWindow {
@@ -159,5 +165,5 @@ export interface Page<T> {
 }
 
 export type DurationUnit = 'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS';
-export type GoalStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'ARCHIVED';
+export type GoalStatus = 'UPCOMING' | 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'ARCHIVED';
 export type FrequencyType = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'CUSTOM';

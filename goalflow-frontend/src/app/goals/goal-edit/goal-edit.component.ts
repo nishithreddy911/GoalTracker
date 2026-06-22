@@ -8,12 +8,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { GoalService } from '../../core/services/goal.service';
-import { Goal, GoalStatus } from '../../core/models';
+import { Goal } from '../../core/models';
 
 @Component({
   selector: 'app-goal-edit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="page-container">
       <div class="create-card animate-fade-in-up" *ngIf="goal">
@@ -30,15 +30,11 @@ import { Goal, GoalStatus } from '../../core/models';
             <mat-label>Description</mat-label>
             <textarea matInput formControlName="description" rows="3" id="edit-goal-desc"></textarea>
           </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Status</mat-label>
-            <mat-select formControlName="status" id="edit-goal-status">
-              <mat-option value="NOT_STARTED">Not Started</mat-option>
-              <mat-option value="IN_PROGRESS">In Progress</mat-option>
-              <mat-option value="COMPLETED">Completed</mat-option>
-              <mat-option value="ARCHIVED">Archived</mat-option>
-            </mat-select>
-          </mat-form-field>
+
+          <div class="locked-info">
+            <span class="material-icons-outlined">auto_awesome</span>
+            <span>Status: <strong>{{ formatStatus(goal.status) }}</strong> (managed automatically)</span>
+          </div>
 
           <div class="locked-info">
             <span class="material-icons-outlined">lock</span>
@@ -83,8 +79,7 @@ export class GoalEditComponent implements OnInit {
       this.goal = g;
       this.form = this.fb.group({
         title: [g.title, Validators.required],
-        description: [g.description],
-        status: [g.status, Validators.required]
+        description: [g.description]
       });
     });
   }
@@ -99,4 +94,10 @@ export class GoalEditComponent implements OnInit {
   }
 
   cancel() { this.router.navigate(['/goals', this.goal?.id]); }
+
+  formatStatus(s: string): string {
+    if (s === 'IN_PROGRESS') return 'Active';
+    if (s === 'ARCHIVED') return 'Cancelled';
+    return s.replace(/_/g, ' ');
+  }
 }

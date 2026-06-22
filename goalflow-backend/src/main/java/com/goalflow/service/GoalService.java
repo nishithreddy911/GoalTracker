@@ -21,6 +21,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -45,6 +47,16 @@ public class GoalService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
+        // Validate start date is not in the past (IST)
+        LocalDate todayIST = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+        if (request.getStartDate().isBefore(todayIST)) {
+            throw new BadRequestException("Start date cannot be in the past.");
+        }
+
+        GoalStatus initialStatus = request.getStartDate().isAfter(todayIST) 
+                ? GoalStatus.UPCOMING 
+                : GoalStatus.IN_PROGRESS;
+
         Goal goal = Goal.builder()
                 .user(user)
                 .title(request.getTitle())
@@ -52,14 +64,16 @@ public class GoalService {
                 .startDate(request.getStartDate())
                 .durationValue(request.getDurationValue())
                 .durationUnit(request.getDurationUnit())
-                .status(GoalStatus.NOT_STARTED)
+                .status(initialStatus)
+                .attendanceLevel(request.getAttendanceLevel())
                 .build();
 
         // endDate is calculated in @PrePersist
         goal = goalRepository.save(goal);
 
         // Save attendance windows if provided
-        if (request.getAttendanceWindows() != null && !request.getAttendanceWindows().isEmpty()) {
+        if (request.getAttendanceLevel() == com.goalflow.enums.AttendanceLevel.GOAL &&
+            request.getAttendanceWindows() != null && !request.getAttendanceWindows().isEmpty()) {
             validateAndSaveWindows(goal, request.getAttendanceWindows());
         }
 
@@ -73,6 +87,10 @@ public class GoalService {
     @Transactional
     public GoalResponse setAttendanceWindows(Long userId, Long goalId, List<AttendanceWindowRequest> windowRequests) {
         Goal goal = findGoalByIdAndUser(goalId, userId);
+
+        if (goal.getAttendanceLevel() != com.goalflow.enums.AttendanceLevel.GOAL) {
+            throw new BadRequestException("Goal is set to Habit-level attendance.");
+        }
 
         if (attendanceWindowRepository.existsByGoalId(goalId)) {
             throw new BadRequestException("Attendance windows are already configured and cannot be changed.");
@@ -96,6 +114,7 @@ public class GoalService {
     /**
      * Get all goals for a user with pagination and optional status filter.
      */
+    @Transactional
     public Page<GoalResponse> getGoals(Long userId, GoalStatus status, String search, Pageable pageable) {
         Page<Goal> goals;
 
@@ -107,14 +126,19 @@ public class GoalService {
             goals = goalRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
         }
 
-        return goals.map(this::mapToResponse);
+        return goals.map(goal -> {
+            evaluateAndUpdateGoalStatus(goal);
+            return mapToResponse(goal);
+        });
     }
 
     /**
      * Get a single goal by ID (owned by the user).
      */
+    @Transactional
     public GoalResponse getGoalById(Long userId, Long goalId) {
         Goal goal = findGoalByIdAndUser(goalId, userId);
+        evaluateAndUpdateGoalStatus(goal);
         return mapToResponse(goal);
     }
 
@@ -158,6 +182,36 @@ public class GoalService {
         goal.setStatus(GoalStatus.ARCHIVED);
         goal = goalRepository.save(goal);
         return mapToResponse(goal);
+    }
+
+    /**
+     * Evaluate and update goal status automatically based on dates.
+     * Public so that DashboardService and other services can trigger it.
+     */
+    @Transactional
+    public void evaluateAndUpdateGoalStatus(Goal goal) {
+        LocalDate todayIST = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+        boolean changed = false;
+
+        // Auto-start: UPCOMING or NOT_STARTED (legacy) -> IN_PROGRESS
+        if ((goal.getStatus() == GoalStatus.UPCOMING || goal.getStatus() == GoalStatus.NOT_STARTED) 
+            && !goal.getStartDate().isAfter(todayIST)) {
+            goal.setStatus(GoalStatus.IN_PROGRESS);
+            changed = true;
+        } else if (goal.getStatus() == GoalStatus.NOT_STARTED && goal.getStartDate().isAfter(todayIST)) {
+            goal.setStatus(GoalStatus.UPCOMING);
+            changed = true;
+        }
+        
+        // Auto-complete: IN_PROGRESS -> COMPLETED if end date passed
+        if (goal.getStatus() == GoalStatus.IN_PROGRESS && goal.getEndDate().isBefore(todayIST)) {
+            goal.setStatus(GoalStatus.COMPLETED);
+            changed = true;
+        }
+
+        if (changed) {
+            goalRepository.save(goal);
+        }
     }
 
     /**
@@ -218,6 +272,7 @@ public class GoalService {
                 .status(goal.getStatus())
                 .createdAt(goal.getCreatedAt())
                 .habitCount(habitCount)
+                .attendanceLevel(goal.getAttendanceLevel())
                 .attendanceWindows(windowResponses)
                 .build();
     }

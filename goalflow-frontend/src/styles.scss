@@ -1,5 +1,5 @@
 /* ============================================================
-   GoalFlow — Global Styles
+   Goalxy — Global Styles
    Premium dark theme with glassmorphism, gradients, and animations
    ============================================================ */
 
@@ -315,6 +315,50 @@ a:hover {
   border-radius: var(--radius-lg) !important;
 }
 
+/* Material Menu — Dark Theme */
+.mat-mdc-menu-panel {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.mat-mdc-menu-item {
+  color: var(--text-primary) !important;
+}
+
+.mat-mdc-menu-item:hover {
+  background: var(--bg-glass-hover) !important;
+}
+
+.mat-mdc-menu-item .mat-icon {
+  color: var(--text-secondary) !important;
+}
+
+.mat-mdc-menu-content {
+  background: transparent !important;
+}
+
+.mat-mdc-menu-item .mdc-list-item__primary-text {
+  color: var(--text-primary) !important;
+}
+
+mat-divider.mat-divider {
+  border-top-color: var(--border) !important;
+}
+
+/* Input Autofill — Dark Theme Override */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-secondary) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  box-shadow: 0 0 0 1000px var(--bg-secondary) inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: var(--text-primary) !important;
+}
+
 /* Page Layout */
 .page-container {
   max-width: 1400px;
@@ -337,3 +381,18 @@ a:hover {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* Dialog overrides — force dark theme on Material dialog */
+.dark-dialog-panel .mat-mdc-dialog-container,
+.dark-dialog-panel .mat-mdc-dialog-container .mdc-dialog__surface {
+  background: #0f172a !important;
+  border-radius: 16px !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(99, 102, 241, 0.15) !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+.cdk-overlay-dark-backdrop,
+.dark-dialog-panel + .cdk-overlay-backdrop {
+  background: rgba(0, 0, 0, 0.6) !important;
+}
+
