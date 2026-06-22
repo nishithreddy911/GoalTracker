@@ -13,12 +13,13 @@ import { MatChipsModule } from '@angular/material/chips';
 import { HabitService } from '../../core/services/habit.service';
 import { GoalService } from '../../core/services/goal.service';
 import { Habit, Goal, HabitLog } from '../../core/models';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-habit-list',
   standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule, MatButtonModule, MatIconModule,
-            MatFormFieldModule, MatInputModule, MatSelectModule, MatSnackBarModule, MatChipsModule],
+            MatFormFieldModule, MatInputModule, MatSelectModule, MatSnackBarModule, MatChipsModule, MatDialogModule],
   template: `
     <div class="page-container">
       <!-- Header -->
@@ -214,7 +215,8 @@ export class HabitListComponent implements OnInit {
     private fb: FormBuilder,
     private habitService: HabitService,
     private goalService: GoalService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog
   ) {
     this.createForm = this.fb.group({
       title: ['', Validators.required],
@@ -264,11 +266,24 @@ export class HabitListComponent implements OnInit {
   }
 
   deleteHabit(habit: Habit) {
-    if (confirm(`Delete "${habit.title}"?`)) {
-      this.habitService.deleteHabit(habit.id).subscribe(() => {
-        this.habits = this.habits.filter(h => h.id !== habit.id);
-      });
-    }
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      panelClass: 'dark-dialog-panel',
+      data: {
+        title: 'Delete Habit',
+        message: `Are you sure you want to delete the habit <strong>${habit.title}</strong>?<br><br>This will remove all associated logs and cannot be undone.`,
+        confirmText: 'Delete',
+        isDanger: true
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (confirmed) {
+        this.habitService.deleteHabit(habit.id).subscribe(() => {
+          this.habits = this.habits.filter(h => h.id !== habit.id);
+        });
+      }
+    });
   }
 
   logToday(habit: Habit, completed: boolean) {

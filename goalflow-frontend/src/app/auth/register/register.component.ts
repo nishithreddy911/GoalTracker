@@ -25,7 +25,7 @@ import { AuthService } from '../../core/services/auth.service';
 
       <div class="auth-card animate-fade-in-up">
         <div class="auth-header">
-          <span class="auth-logo">◆</span>
+          <span class="material-icons-outlined auth-logo">track_changes</span>
           <h1>Create your account</h1>
           <p>Start your journey to better habits</p>
         </div>

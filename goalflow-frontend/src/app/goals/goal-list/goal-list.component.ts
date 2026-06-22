@@ -7,15 +7,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartEvent, ActiveElement } from 'chart.js';
 import { GoalService } from '../../core/services/goal.service';
 import { Goal, GoalStatus } from '../../core/models';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-goal-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, MatButtonModule, MatIconModule, MatChipsModule, MatProgressSpinnerModule, MatMenuModule, BaseChartDirective],
+  imports: [CommonModule, RouterModule, FormsModule, MatButtonModule, MatIconModule, MatChipsModule, MatProgressSpinnerModule, MatMenuModule, BaseChartDirective, MatDialogModule],
   template: `
     <div class="page-container">
       <div class="page-header">
@@ -152,67 +154,72 @@ import { Goal, GoalStatus } from '../../core/models';
       <!-- Goals Grid -->
       <div class="goals-grid" *ngIf="!loading && goals.length > 0">
         <div *ngFor="let goal of goals; let i = index" class="goal-card gf-card animate-fade-in-up" [style.animation-delay]="(i * 80) + 'ms'">
-          <div class="goal-card-header">
-            <div class="goal-status-dot" [class]="'status-' + goal.status.toLowerCase()"></div>
-            <button mat-icon-button [matMenuTriggerFor]="goalMenu" class="more-btn">
-              <mat-icon fontSet="material-icons-outlined">more_vert</mat-icon>
-            </button>
-            <mat-menu #goalMenu="matMenu">
-              <a mat-menu-item [routerLink]="['/goals', goal.id, 'dashboard']">
-                <mat-icon fontSet="material-icons-outlined">dashboard</mat-icon> Dashboard
-              </a>
-              <a mat-menu-item [routerLink]="['/goals', goal.id, 'edit']">
-                <mat-icon fontSet="material-icons-outlined">edit</mat-icon> Edit
-              </a>
-              <a mat-menu-item [routerLink]="['/goals', goal.id, 'habits']">
-                <mat-icon fontSet="material-icons-outlined">checklist</mat-icon> Habits
-              </a>
-              <button mat-menu-item (click)="archiveGoal(goal)" *ngIf="goal.status !== 'ARCHIVED'">
-                <mat-icon fontSet="material-icons-outlined">archive</mat-icon> Archive
-              </button>
-              <button mat-menu-item (click)="deleteGoal(goal)" class="danger-item">
-                <mat-icon fontSet="material-icons-outlined">delete</mat-icon> Delete
-              </button>
-            </mat-menu>
-          </div>
+          <div class="goal-card-inner">
+            <a [routerLink]="['/goals', goal.id]" class="card-main-link">
 
-          <a [routerLink]="['/goals', goal.id]" class="goal-card-body">
-            <h3>{{ goal.title }}</h3>
-            <p class="goal-desc">{{ goal.description || 'No description' }}</p>
-
-            <!-- Progress Ring -->
-            <div class="progress-section">
-              <svg class="progress-ring" viewBox="0 0 80 80">
-                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="6"/>
-                <circle cx="40" cy="40" r="34" fill="none" stroke="url(#grad)" stroke-width="6"
-                        stroke-linecap="round" [attr.stroke-dasharray]="circumference"
-                        [attr.stroke-dashoffset]="getStrokeDashoffset(goal.progressPercentage)"
-                        transform="rotate(-90 40 40)"/>
-                <defs>
-                  <linearGradient id="grad" x1="0%" y1="0%" x2="100%">
-                    <stop offset="0%" stop-color="#6366f1"/>
-                    <stop offset="100%" stop-color="#a78bfa"/>
-                  </linearGradient>
-                </defs>
-              </svg>
-              <span class="progress-text">{{ goal.progressPercentage || 0 }}%</span>
-            </div>
-
-            <div class="goal-meta">
-              <div class="meta-item">
-                <span class="material-icons-outlined">calendar_today</span>
-                {{ goal.durationValue }} {{ goal.durationUnit | lowercase }}
+              <!-- Header: title | status | ⋮ all on same line -->
+              <div class="card-header-row">
+                <h3 class="card-main-title">{{ goal.title }}</h3>
+                <span class="gf-badge" [ngClass]="getStatusBadgeClass(goal.status)">
+                  <span class="material-icons-outlined badge-icon" style="font-size:13px;margin-right:3px;vertical-align:middle">{{ getStatusIcon(goal.status) }}</span>
+                  {{ formatStatus(goal.status) }}
+                </span>
+                <button mat-icon-button [matMenuTriggerFor]="goalMenu" class="header-menu-btn" (click)="$event.preventDefault(); $event.stopPropagation()">
+                  <mat-icon fontSet="material-icons-outlined">more_vert</mat-icon>
+                </button>
+                <mat-menu #goalMenu="matMenu">
+                  <a mat-menu-item [routerLink]="['/goals', goal.id, 'dashboard']">
+                    <mat-icon fontSet="material-icons-outlined">dashboard</mat-icon> Dashboard
+                  </a>
+                  <a mat-menu-item [routerLink]="['/goals', goal.id, 'edit']">
+                    <mat-icon fontSet="material-icons-outlined">edit</mat-icon> Edit
+                  </a>
+                  <a mat-menu-item [routerLink]="['/goals', goal.id, 'habits']">
+                    <mat-icon fontSet="material-icons-outlined">checklist</mat-icon> Habits
+                  </a>
+                  <button mat-menu-item (click)="archiveGoal(goal)" *ngIf="goal.status !== 'ARCHIVED'">
+                    <mat-icon fontSet="material-icons-outlined">archive</mat-icon> Archive
+                  </button>
+                  <button mat-menu-item (click)="deleteGoal(goal)" class="danger-item">
+                    <mat-icon fontSet="material-icons-outlined">delete</mat-icon> Delete
+                  </button>
+                </mat-menu>
               </div>
-              <div class="meta-item">
-                <span class="material-icons-outlined">checklist</span>
-                {{ goal.habitCount }} habits
-              </div>
-            </div>
-          </a>
 
-          <div class="goal-card-footer">
-            <span class="gf-badge" [ngClass]="getStatusBadgeClass(goal.status)">{{ formatStatus(goal.status) }}</span>
-            <span class="date-label">{{ goal.endDate | date:'mediumDate' }}</span>
+              <!-- 3-col meta row -->
+              <div class="card-meta-row">
+                <div class="meta-block">
+                  <span class="meta-label">Duration</span>
+                  <span class="meta-val">{{ goal.durationValue }} {{ goal.durationUnit | lowercase }}</span>
+                </div>
+                <div class="meta-divider"></div>
+                <div class="meta-block">
+                  <span class="meta-label">Habits</span>
+                  <span class="meta-val">{{ goal.habitCount }}</span>
+                </div>
+                <div class="meta-divider"></div>
+                <div class="meta-block">
+                  <span class="meta-label">Ends</span>
+                  <span class="meta-val">{{ goal.endDate | date:'MMM d, y' }}</span>
+                </div>
+              </div>
+
+              <!-- Horizontal glow progress bar -->
+              <div class="prog-bar-wrap">
+                <div class="prog-bar-track">
+                  <div class="prog-bar-fill"
+                    [style.width.%]="getDaysElapsedPct(goal.startDate, goal.endDate)"
+                    [style.opacity]="0.5 + (getDaysElapsedPct(goal.startDate, goal.endDate) / 200)"
+                    [style.box-shadow]="getProgressGlow(getDaysElapsedPct(goal.startDate, goal.endDate))">
+                  </div>
+                </div>
+                <div class="prog-bar-labels">
+                  <span class="prog-days-left">{{ getDaysLeft(goal.endDate) }} days left</span>
+                  <span class="prog-pct">{{ getDaysElapsedPct(goal.startDate, goal.endDate) }}%</span>
+                </div>
+              </div>
+
+            </a>
           </div>
         </div>
       </div>
@@ -334,32 +341,77 @@ import { Goal, GoalStatus } from '../../core/models';
     .empty-state h3 { margin-top: 16px; }
     .empty-state p { color: var(--text-muted); margin: 8px 0 24px; }
 
-    .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    .goals-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 
-    .goal-card { padding: 0; overflow: hidden; }
-    .goal-card-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px 0; }
-    .goal-status-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .status-not_started { background: var(--text-muted); }
-    .status-in_progress { background: var(--accent-primary); box-shadow: 0 0 8px var(--accent-glow); }
-    .status-completed { background: var(--success); box-shadow: 0 0 8px rgba(52, 211, 153, 0.4); }
-    .status-archived { background: var(--warning); }
-    .more-btn { opacity: 0.5; transition: var(--transition); }
-    .goal-card:hover .more-btn { opacity: 1; }
+    .goal-card { padding: 0; overflow: hidden; position: relative; }
+    .goal-card-inner { position: relative; display: block; }
 
-    .goal-card-body { display: block; padding: 16px 20px; text-decoration: none; color: inherit; }
-    .goal-card-body h3 { font-size: 1.1rem; margin-bottom: 4px; }
-    .goal-desc { font-size: 0.8rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 16px; }
+    .card-main-link {
+      display: flex; flex-direction: column; gap: 0;
+      padding: 20px;
+      text-decoration: none; color: inherit;
+      transition: background 0.2s ease;
+    }
+    .card-main-link:hover { background: rgba(255,255,255,0.015); }
 
-    .progress-section { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .progress-ring { width: 60px; height: 60px; }
-    .progress-text { font-size: 1.25rem; font-weight: 700; color: var(--accent-primary); }
+    /* Header: title + badge */
+    .card-header-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 16px;
+    }
+    .card-main-title {
+      font-size: 1.15rem; font-weight: 700; margin: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--text-primary); letter-spacing: -0.2px; line-height: 1.3;
+      flex: 1; min-width: 0;
+    }
+    .card-header-row .gf-badge { flex-shrink: 0; white-space: nowrap; }
 
-    .goal-meta { display: flex; gap: 16px; }
-    .meta-item { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--text-muted); }
-    .meta-item .material-icons-outlined { font-size: 16px; }
+    /* Inline menu button in header row */
+    .header-menu-btn {
+      flex-shrink: 0;
+      width: 32px !important; height: 32px !important;
+      line-height: 32px !important;
+      opacity: 0.4;
+      transition: var(--transition);
+      margin-left: 2px;
+      color: var(--text-secondary);
+    }
+    .goal-card:hover .header-menu-btn { opacity: 1; }
+    .card-meta-row {
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: 20px;
+    }
+    .meta-block {
+      display: flex; flex-direction: column; gap: 3px;
+      flex: 1;
+    }
+    .meta-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+    .meta-val { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+    .meta-divider {
+      width: 1px; height: 32px; background: rgba(255,255,255,0.06); margin: 0 16px;
+      flex-shrink: 0;
+    }
 
-    .goal-card-footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-top: 1px solid var(--border); }
-    .date-label { font-size: 0.75rem; color: var(--text-muted); }
+    /* Progress bar */
+    .prog-bar-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .prog-bar-track {
+      width: 100%; height: 6px; border-radius: 99px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+    .prog-bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #4f46e5 0%, #818cf8 50%, #c084fc 100%);
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
+      min-width: 4px;
+    }
+    .prog-bar-labels {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .prog-days-left { font-size: 0.72rem; color: var(--text-muted); }
+    .prog-pct { font-size: 0.72rem; font-weight: 700; color: #818cf8; }
+
 
     .load-more { text-align: center; margin-top: 32px; }
 
@@ -369,10 +421,12 @@ import { Goal, GoalStatus } from '../../core/models';
     @media (max-width: 1024px) {
       .overview-grid { grid-template-columns: 1fr; }
       .stats-column { grid-template-columns: 1fr 1fr; }
+      .goals-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
       .stats-column { grid-template-columns: 1fr; }
       .pie-legend { flex-direction: column; align-items: stretch; }
+      .goals-grid { grid-template-columns: 1fr; }
     }
   `]
 })
@@ -384,7 +438,7 @@ export class GoalListComponent implements OnInit {
   activeStatus: GoalStatus | null = null;
   page = 0;
   lastPage = false;
-  circumference = 2 * Math.PI * 34;
+  circumference = 2 * Math.PI * 23;
 
   // Status counts for pie chart
   statusCounts: Record<string, number> = {};
@@ -398,21 +452,22 @@ export class GoalListComponent implements OnInit {
   legendItems: { label: string; status: GoalStatus | null; color: string; count: number }[] = [];
 
   private statusColors: Record<string, string> = {
+    UPCOMING: '#eab308',    // Yellow
     NOT_STARTED: '#64748b',
-    IN_PROGRESS: '#818cf8',
-    COMPLETED: '#34d399',
-    ARCHIVED: '#fbbf24'
+    IN_PROGRESS: '#3b82f6', // Attractive Blue
+    COMPLETED: '#34d399',   // Green
+    ARCHIVED: '#9ca3af'     // Gray
   };
 
   statuses = [
     { label: 'All', value: null as GoalStatus | null },
-    { label: 'Not Started', value: 'NOT_STARTED' as GoalStatus },
-    { label: 'In Progress', value: 'IN_PROGRESS' as GoalStatus },
+    { label: 'Upcoming', value: 'UPCOMING' as GoalStatus },
+    { label: 'Active', value: 'IN_PROGRESS' as GoalStatus },
     { label: 'Completed', value: 'COMPLETED' as GoalStatus },
-    { label: 'Archived', value: 'ARCHIVED' as GoalStatus }
+    { label: 'Cancelled', value: 'ARCHIVED' as GoalStatus }
   ];
 
-  constructor(private goalService: GoalService) {}
+  constructor(private goalService: GoalService, private dialog: MatDialog) {}
 
   ngOnInit() {
     this.loadAllGoalsForPie();
@@ -458,14 +513,49 @@ export class GoalListComponent implements OnInit {
 
   getStatusBadgeClass(status: GoalStatus): string {
     const map: Record<string, string> = {
-      'NOT_STARTED': 'gf-badge-default', 'IN_PROGRESS': 'gf-badge-info',
-      'COMPLETED': 'gf-badge-success', 'ARCHIVED': 'gf-badge-warning'
+      'UPCOMING': 'gf-badge-warning', 'NOT_STARTED': 'gf-badge-default', 'IN_PROGRESS': 'gf-badge-primary',
+      'COMPLETED': 'gf-badge-success', 'ARCHIVED': 'gf-badge-default'
     };
     return map[status] || 'gf-badge-default';
   }
 
+  getStatusIcon(status: GoalStatus): string {
+    const map: Record<string, string> = {
+      'UPCOMING': 'event', 'NOT_STARTED': 'hourglass_empty', 'IN_PROGRESS': 'bolt',
+      'COMPLETED': 'check_circle', 'ARCHIVED': 'cancel'
+    };
+    return map[status] || 'info';
+  }
+
   formatStatus(status: GoalStatus): string {
+    if (status === 'IN_PROGRESS') return 'Active';
+    if (status === 'ARCHIVED') return 'Cancelled';
+    if (status === 'NOT_STARTED') return 'Upcoming';
     return status.replace(/_/g, ' ');
+  }
+
+  /** % of days elapsed between startDate and endDate (0–100) */
+  getDaysElapsedPct(startDate: string, endDate: string): number {
+    const start = new Date(startDate).getTime();
+    const end = new Date(endDate).getTime();
+    const now = Date.now();
+    if (!startDate || !endDate || end <= start) return 0;
+    const pct = Math.round(((now - start) / (end - start)) * 100);
+    return Math.min(100, Math.max(0, pct));
+  }
+
+  /** Days remaining until endDate (can be negative if past) */
+  getDaysLeft(endDate: string): number {
+    if (!endDate) return 0;
+    const diff = new Date(endDate).getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  }
+
+  /** Returns a glow box-shadow string that gets brighter as pct increases */
+  getProgressGlow(pct: number): string {
+    const alpha = (pct / 100) * 0.7;
+    const spread = Math.round((pct / 100) * 8);
+    return `0 0 ${spread}px ${Math.round(spread/2)}px rgba(129,140,248,${alpha.toFixed(2)})`;
   }
 
   archiveGoal(goal: Goal) {
@@ -476,19 +566,32 @@ export class GoalListComponent implements OnInit {
   }
 
   deleteGoal(goal: Goal) {
-    if (confirm('Are you sure you want to delete this goal?')) {
-      this.goalService.deleteGoal(goal.id).subscribe(() => {
-        this.goals = this.goals.filter(g => g.id !== goal.id);
-        this.loadAllGoalsForPie();
-      });
-    }
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      panelClass: 'dark-dialog-panel',
+      data: {
+        title: 'Delete Goal',
+        message: `Are you sure you want to delete the goal <strong>${goal.title}</strong>?<br><br>All associated habits and logs will be permanently removed.`,
+        confirmText: 'Delete',
+        isDanger: true
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (confirmed) {
+        this.goalService.deleteGoal(goal.id).subscribe(() => {
+          this.goals = this.goals.filter(g => g.id !== goal.id);
+          this.loadAllGoalsForPie();
+        });
+      }
+    });
   }
 
   /** Handle click on a pie chart slice to filter goals */
   onPieClick(event: any) {
     if (event.active && event.active.length > 0) {
       const idx = event.active[0].index;
-      const statusKeys: GoalStatus[] = ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED'];
+      const statusKeys: GoalStatus[] = ['UPCOMING', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED'];
       const clickedStatus = statusKeys[idx];
       // Toggle: if already selected, clear filter
       if (this.activeStatus === clickedStatus) {
@@ -510,19 +613,19 @@ export class GoalListComponent implements OnInit {
 
     // Build legend items
     this.legendItems = [
-      { label: 'Not Started', status: 'NOT_STARTED', color: this.statusColors['NOT_STARTED'], count: this.statusCounts['NOT_STARTED'] || 0 },
-      { label: 'In Progress', status: 'IN_PROGRESS', color: this.statusColors['IN_PROGRESS'], count: this.statusCounts['IN_PROGRESS'] || 0 },
+      { label: 'Upcoming', status: 'UPCOMING', color: this.statusColors['UPCOMING'], count: this.statusCounts['UPCOMING'] || 0 },
+      { label: 'Active', status: 'IN_PROGRESS', color: this.statusColors['IN_PROGRESS'], count: this.statusCounts['IN_PROGRESS'] || 0 },
       { label: 'Completed', status: 'COMPLETED', color: this.statusColors['COMPLETED'], count: this.statusCounts['COMPLETED'] || 0 },
-      { label: 'Archived', status: 'ARCHIVED', color: this.statusColors['ARCHIVED'], count: this.statusCounts['ARCHIVED'] || 0 }
+      { label: 'Cancelled', status: 'ARCHIVED', color: this.statusColors['ARCHIVED'], count: this.statusCounts['ARCHIVED'] || 0 }
     ];
   }
 
   private buildPieChart() {
-    const statusKeys: GoalStatus[] = ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED'];
-    const labels = ['Not Started', 'In Progress', 'Completed', 'Archived'];
+    const statusKeys: GoalStatus[] = ['UPCOMING', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED'];
+    const labels = ['Upcoming', 'Active', 'Completed', 'Cancelled'];
     const data = statusKeys.map(s => this.statusCounts[s] || 0);
     const colors = statusKeys.map(s => this.statusColors[s]);
-    const hoverColors = ['#94a3b8', '#a5b4fc', '#6ee7b7', '#fcd34d'];
+    const hoverColors = ['#fde047', '#60a5fa', '#6ee7b7', '#d1d5db'];
 
     this.pieData = {
       labels,

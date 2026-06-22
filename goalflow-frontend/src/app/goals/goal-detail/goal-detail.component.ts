@@ -29,34 +29,40 @@ import { forkJoin } from 'rxjs';
 
       <!-- ====== HEADER ====== -->
       <div class="detail-hero animate-fade-in-up">
-        <div class="hero-content">
-          <div class="breadcrumb">
-            <a routerLink="/goals">
-              <span class="material-icons-outlined">home</span> Goals
-            </a>
-            <span class="material-icons-outlined sep">chevron_right</span>
-            <span class="current">{{ goal.title }}</span>
-          </div>
-          <h1 class="hero-title">{{ goal.title }}</h1>
-          <p *ngIf="goal.description" class="hero-desc">{{ goal.description }}</p>
-          <div class="hero-meta">
-          <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="material-icons-outlined">flag</span>
-          <div class="metric-info">
-            <span class="metric-label">Status</span>
-            <span class="metric-value status-badge" [ngClass]="goal.status.toLowerCase()">
-              {{ formatStatus(goal.status) }}
-            </span>
-          </div>
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+          <a routerLink="/goals">
+            <span class="material-icons-outlined">home</span> Goals
+          </a>
+          <span class="material-icons-outlined sep">chevron_right</span>
+          <span class="current">{{ goal.title }}</span>
         </div>
-        <div class="hero-actions">
-          <a [routerLink]="['/goals', goal.id, 'habits']" class="gf-btn gf-btn-ghost" id="manage-habits-btn">
-            <span class="material-icons-outlined">tune</span> Manage
-          </a>
-          <a [routerLink]="['/goals', goal.id, 'edit']" class="gf-btn gf-btn-ghost" id="edit-goal-btn">
-            <span class="material-icons-outlined">edit</span> Edit
-          </a>
+
+        <!-- Full-width hero row -->
+        <div class="hero-row">
+          <div class="hero-left">
+            <h1 class="hero-title">{{ goal.title }}</h1>
+            <p *ngIf="goal.description" class="hero-desc">{{ goal.description }}</p>
+          </div>
+          <div class="hero-right">
+            <div class="hero-chips">
+              <span class="gf-badge" [ngClass]="getStatusBadgeClass(goal.status)">
+                <span class="material-icons-outlined badge-icon" style="font-size: 14px; margin-right: 4px; vertical-align: middle;">{{ getStatusIcon(goal.status) }}</span>
+                {{ formatStatus(goal.status) }}
+              </span>
+              <span class="hero-meta-chip">
+                <span class="material-icons-outlined">event</span>
+                Ends: {{ goal.endDate | date:'mediumDate' }}
+              </span>
+              <span class="hero-meta-chip" *ngIf="goal.startDate">
+                <span class="material-icons-outlined">schedule</span>
+                {{ goal.durationValue }} {{ goal.durationUnit | lowercase }}
+              </span>
+            </div>
+            <a [routerLink]="['/goals', goal.id, 'edit']" class="edit-icon-btn" id="edit-goal-btn" title="Edit Goal">
+              <span class="material-icons-outlined">edit</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -258,12 +264,15 @@ import { forkJoin } from 'rxjs';
 
     /* ========== HERO HEADER ========== */
     .detail-hero {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      margin-bottom: 32px; flex-wrap: wrap; gap: 20px;
+      margin-bottom: 32px;
+      padding: 24px 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
     }
     .breadcrumb {
       display: flex; align-items: center; gap: 6px; font-size: 0.8rem;
-      color: var(--text-muted); margin-bottom: 10px;
+      color: var(--text-muted); margin-bottom: 16px;
     }
     .breadcrumb a {
       display: flex; align-items: center; gap: 4px;
@@ -273,31 +282,63 @@ import { forkJoin } from 'rxjs';
     .breadcrumb a .material-icons-outlined { font-size: 14px; }
     .breadcrumb .sep { font-size: 16px; color: var(--text-muted); opacity: 0.5; }
     .breadcrumb .current { color: var(--accent-primary); font-weight: 500; }
+
+    .hero-row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 24px; flex-wrap: wrap;
+    }
+    .hero-left { flex: 1; min-width: 0; }
     .hero-title {
       font-size: 2rem; font-weight: 800;
       background: linear-gradient(135deg, #e0e7ff 0%, #818cf8 40%, #c084fc 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text; line-height: 1.2;
+      background-clip: text; line-height: 1.2; margin: 0;
     }
-    .hero-desc { color: var(--text-secondary); margin-top: 8px; max-width: 600px; font-size: 0.9rem; }
-    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .meta-chip {
+    .hero-desc { color: var(--text-secondary); margin-top: 8px; font-size: 0.9rem; }
+
+    .hero-right {
+      display: flex; align-items: center; gap: 16px;
+      flex-shrink: 0;
+    }
+    .hero-chips {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .hero-meta-chip {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 5px 12px; border-radius: 20px;
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      font-size: 0.78rem; color: var(--text-secondary);
+      padding: 5px 14px; border-radius: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      font-size: 0.82rem; color: var(--text-secondary);
+      font-weight: 500;
     }
-    .meta-chip .material-icons-outlined { font-size: 14px; color: var(--accent-primary); }
-    .meta-chip.status { font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; font-size: 0.7rem; }
+    .hero-meta-chip .material-icons-outlined { font-size: 15px; color: var(--text-muted); }
+
+    .edit-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-secondary); text-decoration: none;
+      transition: var(--transition);
+    }
+    .edit-icon-btn:hover {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: var(--accent-primary); color: var(--accent-primary);
+      transform: translateY(-1px);
+    }
+    .edit-icon-btn .material-icons-outlined { font-size: 18px; }
+
     .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
     .status-not_started .status-dot { background: #64748b; }
     .status-not_started { color: #64748b; border-color: rgba(100,116,139,0.3); }
-    .status-in_progress .status-dot { background: #818cf8; }
-    .status-in_progress { color: #818cf8; border-color: rgba(129,140,248,0.3); background: rgba(129,140,248,0.06); }
+    .status-upcoming .status-dot { background: #eab308; }
+    .status-upcoming { color: #eab308; border-color: rgba(234, 179, 8, 0.3); background: rgba(234, 179, 8, 0.06); }
+    .status-in_progress .status-dot { background: #3b82f6; }
+    .status-in_progress { color: #3b82f6; border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.06); }
     .status-completed .status-dot { background: #34d399; }
     .status-completed { color: #34d399; border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.06); }
-    .status-archived .status-dot { background: #fbbf24; }
-    .status-archived { color: #fbbf24; border-color: rgba(251,191,36,0.3); }
+    .status-archived .status-dot { background: #9ca3af; }
+    .status-archived { color: #9ca3af; border-color: rgba(156,163,175,0.3); }
     .hero-actions { display: flex; gap: 8px; }
 
     /* ========== METRICS ========== */
@@ -582,7 +623,28 @@ export class GoalDetailComponent implements OnInit {
     return 4;
   }
 
-  formatStatus(s: string): string { return s.replace(/_/g, ' '); }
+  getStatusBadgeClass(status: string): string {
+    const map: Record<string, string> = {
+      'UPCOMING': 'gf-badge-warning', 'NOT_STARTED': 'gf-badge-default', 'IN_PROGRESS': 'gf-badge-primary',
+      'COMPLETED': 'gf-badge-success', 'ARCHIVED': 'gf-badge-default'
+    };
+    return map[status] || 'gf-badge-default';
+  }
+
+  getStatusIcon(status: string): string {
+    const map: Record<string, string> = {
+      'UPCOMING': 'event', 'NOT_STARTED': 'hourglass_empty', 'IN_PROGRESS': 'bolt',
+      'COMPLETED': 'check_circle', 'ARCHIVED': 'cancel'
+    };
+    return map[status] || 'info';
+  }
+
+  formatStatus(s: string): string { 
+    if (s === 'IN_PROGRESS') return 'Active';
+    if (s === 'ARCHIVED') return 'Cancelled';
+    if (s === 'NOT_STARTED') return 'Upcoming';
+    return s.replace(/_/g, ' '); 
+  }
 
   formatTime(time: string): string {
     const [hours, minutes] = time.split(':');
@@ -616,7 +678,11 @@ export class GoalDetailComponent implements OnInit {
   logToday(habit: Habit, completed: boolean) {
     if (this.loggingHabit[habit.id]) return;
     this.loggingHabit[habit.id] = true;
-    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const today = `${year}-${month}-${day}`;
     this.habitService.logHabit(habit.id, { logDate: today, completed, notes: '' }).subscribe({
       next: () => {
         this.todayLogs[habit.id] = completed;

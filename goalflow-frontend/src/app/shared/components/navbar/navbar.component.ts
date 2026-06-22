@@ -18,16 +18,11 @@ import { NotificationService } from '../../../core/services/notification.service
     <nav class="navbar">
       <div class="navbar-content">
         <a routerLink="/goals" class="logo">
-          <span class="logo-icon">◆</span>
-          <span class="logo-text">GoalFlow</span>
+          <span class="material-icons-outlined logo-icon">track_changes</span>
+          <span class="logo-text">Goalxy</span>
         </a>
 
-        <div class="nav-links">
-          <a routerLink="/goals" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-            <span class="material-icons-outlined">flag</span>
-            Goals
-          </a>
-        </div>
+        <div class="nav-spacer"></div>
 
         <div class="nav-actions">
           <button mat-icon-button [matMenuTriggerFor]="notifMenu" class="notif-btn">
@@ -113,36 +108,8 @@ import { NotificationService } from '../../../core/services/notification.service
       -webkit-text-fill-color: transparent;
     }
 
-    .nav-links {
-      display: flex;
-      gap: 8px;
+    .nav-spacer {
       flex: 1;
-    }
-
-    .nav-links a {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
-      color: var(--text-secondary);
-      font-size: 0.875rem;
-      font-weight: 500;
-      transition: var(--transition);
-    }
-
-    .nav-links a:hover {
-      background: var(--bg-glass-hover);
-      color: var(--text-primary);
-    }
-
-    .nav-links a.active {
-      background: rgba(99, 102, 241, 0.15);
-      color: var(--accent-primary);
-    }
-
-    .nav-links a .material-icons-outlined {
-      font-size: 18px;
     }
 
     .nav-actions {
@@ -200,12 +167,17 @@ import { NotificationService } from '../../../core/services/notification.service
       padding: 12px 16px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
+    }
+
+    .user-info strong {
+      color: var(--text-primary);
+      font-size: 0.9rem;
     }
 
     .user-info small {
-      color: var(--text-muted);
-      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
     }
   `]
 })

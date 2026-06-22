@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -37,10 +38,7 @@ public class HabitService {
     public HabitResponse createHabit(Long userId, HabitRequest request) {
         Goal goal = goalService.findGoalByIdAndUser(request.getGoalId(), userId);
 
-        // Auto-transition goal to IN_PROGRESS when first habit is added
-        if (goal.getStatus() == GoalStatus.NOT_STARTED) {
-            goal.setStatus(GoalStatus.IN_PROGRESS);
-        }
+        // Goal must be manually started by the user — no auto-transition here
 
         Habit habit = Habit.builder()
                 .goal(goal)
@@ -122,7 +120,7 @@ public class HabitService {
         // Enforce attendance window check (windows are now at the Goal level)
         List<AttendanceWindow> windows = habit.getGoal().getAttendanceWindows();
         if (windows != null && !windows.isEmpty()) {
-            LocalTime now = LocalTime.now();
+            LocalTime now = LocalTime.now(ZoneId.of("Asia/Kolkata"));
             boolean withinWindow = windows.stream()
                     .anyMatch(w -> isTimeWithinWindow(now, w.getStartTime(), w.getEndTime()));
             if (!withinWindow) {
@@ -244,7 +242,7 @@ public class HabitService {
         if (logs.isEmpty()) return 0;
 
         int streak = 0;
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
         LocalDate checkDate = today;
 
         // Build a set of completed dates for O(1) lookup

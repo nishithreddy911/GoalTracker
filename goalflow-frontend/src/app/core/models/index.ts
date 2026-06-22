@@ -159,5 +159,5 @@ export interface Page<T> {
 }
 
 export type DurationUnit = 'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS';
-export type GoalStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'ARCHIVED';
+export type GoalStatus = 'UPCOMING' | 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'ARCHIVED';
 export type FrequencyType = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
