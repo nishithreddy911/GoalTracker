@@ -2,6 +2,7 @@ package com.goalflow.entity;
 
 import com.goalflow.enums.DurationUnit;
 import com.goalflow.enums.GoalStatus;
+import com.goalflow.enums.AttendanceLevel;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -46,6 +47,11 @@ public class Goal {
 
     @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "attendance_level", length = 20)
+    @Builder.Default
+    private AttendanceLevel attendanceLevel = AttendanceLevel.GOAL;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

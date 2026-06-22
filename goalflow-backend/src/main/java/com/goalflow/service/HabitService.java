@@ -46,12 +46,43 @@ public class HabitService {
                 .description(request.getDescription())
                 .frequencyType(request.getFrequencyType())
                 .targetPerPeriod(request.getTargetPerPeriod())
+                .icon(request.getIcon() != null && !request.getIcon().isBlank() ? request.getIcon() : "task_alt")
                 .editableCount(1) // Can be edited once
                 .build();
 
-        habit = habitRepository.save(habit);
+        final Habit savedHabit = habitRepository.save(habit);
 
-        return mapToResponse(habit);
+        // Save attendance windows if provided and goal attendance level is HABIT
+        if (goal.getAttendanceLevel() == com.goalflow.enums.AttendanceLevel.HABIT &&
+            request.getAttendanceWindows() != null && !request.getAttendanceWindows().isEmpty()) {
+            
+            if (request.getAttendanceWindows().size() > 5) {
+                throw new BadRequestException("Maximum 5 attendance windows allowed.");
+            }
+
+            for (AttendanceWindowRequest wr : request.getAttendanceWindows()) {
+                if (wr.getStartTime().equals(wr.getEndTime())) {
+                    throw new BadRequestException("Start time and end time cannot be the same.");
+                }
+            }
+
+            List<AttendanceWindow> windows = request.getAttendanceWindows().stream()
+                    .map(wr -> AttendanceWindow.builder()
+                            .habit(savedHabit)
+                            .startTime(wr.getStartTime())
+                            .endTime(wr.getEndTime())
+                            .build())
+                    .collect(Collectors.toList());
+
+            // You might need an AttendanceWindowRepository here, or just let cascade save it
+            if(savedHabit.getAttendanceWindows() == null) {
+                savedHabit.setAttendanceWindows(new java.util.ArrayList<>());
+            }
+            savedHabit.getAttendanceWindows().addAll(windows);
+            return mapToResponse(habitRepository.save(savedHabit));
+        }
+
+        return mapToResponse(savedHabit);
     }
 
     /**
@@ -117,8 +148,10 @@ public class HabitService {
     public HabitLogResponse logHabit(Long userId, Long habitId, HabitLogRequest request) {
         Habit habit = findHabitByIdAndUser(habitId, userId);
 
-        // Enforce attendance window check (windows are now at the Goal level)
-        List<AttendanceWindow> windows = habit.getGoal().getAttendanceWindows();
+        // Enforce attendance window check
+        List<AttendanceWindow> windows = habit.getGoal().getAttendanceLevel() == com.goalflow.enums.AttendanceLevel.HABIT 
+                                         ? habit.getAttendanceWindows() 
+                                         : habit.getGoal().getAttendanceWindows();
         if (windows != null && !windows.isEmpty()) {
             LocalTime now = LocalTime.now(ZoneId.of("Asia/Kolkata"));
             boolean withinWindow = windows.stream()
@@ -210,6 +243,16 @@ public class HabitService {
         // Calculate current streak
         int currentStreak = calculateCurrentStreak(habit.getId());
 
+        List<AttendanceWindowResponse> windowResponses = habit.getAttendanceWindows() != null
+                ? habit.getAttendanceWindows().stream()
+                    .map(w -> AttendanceWindowResponse.builder()
+                            .id(w.getId())
+                            .startTime(w.getStartTime())
+                            .endTime(w.getEndTime())
+                            .build())
+                    .collect(Collectors.toList())
+                : java.util.Collections.emptyList();
+
         return HabitResponse.builder()
                 .id(habit.getId())
                 .goalId(habit.getGoal().getId())
@@ -221,6 +264,8 @@ public class HabitService {
                 .createdAt(habit.getCreatedAt())
                 .completionPercentage(Math.round(completion * 100.0) / 100.0)
                 .currentStreak(currentStreak)
+                .icon(habit.getIcon())
+                .attendanceWindows(windowResponses)
                 .build();
     }
 

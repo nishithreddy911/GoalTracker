@@ -197,7 +197,10 @@ import { forkJoin } from 'rxjs';
             <!-- Top: info -->
             <div class="ht-top">
               <div class="ht-info">
-                <h4 class="ht-title">{{ habit.title }}</h4>
+                <h4 class="ht-title">
+                  <span class="material-icons-outlined" style="font-size: 1.1rem; color: var(--accent-primary); vertical-align: text-bottom; margin-right: 4px;">{{ habit.icon || 'task_alt' }}</span>
+                  {{ habit.title }}
+                </h4>
                 <span class="ht-freq">
                   <span class="material-icons-outlined">repeat</span>
                   {{ habit.frequencyType | lowercase }} · {{ habit.targetPerPeriod }}x
@@ -223,8 +226,8 @@ import { forkJoin } from 'rxjs';
               <button class="action-btn complete-btn"
                       [class.active]="todayLogs[habit.id] === true"
                       (click)="logToday(habit, true)"
-                      [disabled]="loggingHabit[habit.id] || !isWithinWindow()"
-                      [title]="!isWithinWindow() ? 'Outside global attendance window' : ''"
+                      [disabled]="loggingHabit[habit.id] || !isWithinWindow(habit)"
+                      [title]="!isWithinWindow(habit) ? 'Outside attendance window' : ''"
                       [attr.id]="'complete-habit-' + habit.id">
                 <span class="material-icons-outlined">{{ todayLogs[habit.id] === true ? 'task_alt' : 'check_circle_outline' }}</span>
                 <span>{{ todayLogs[habit.id] === true ? 'Completed' : 'Complete' }}</span>
@@ -232,8 +235,8 @@ import { forkJoin } from 'rxjs';
               <button class="action-btn reject-btn"
                       [class.active]="todayLogs[habit.id] === false"
                       (click)="logToday(habit, false)"
-                      [disabled]="loggingHabit[habit.id] || !isWithinWindow()"
-                      [title]="!isWithinWindow() ? 'Outside global attendance window' : ''"
+                      [disabled]="loggingHabit[habit.id] || !isWithinWindow(habit)"
+                      [title]="!isWithinWindow(habit) ? 'Outside attendance window' : ''"
                       [attr.id]="'reject-habit-' + habit.id">
                 <span class="material-icons-outlined">{{ todayLogs[habit.id] === false ? 'highlight_off' : 'cancel' }}</span>
                 <span>{{ todayLogs[habit.id] === false ? 'Missed' : 'Skip' }}</span>
@@ -654,13 +657,17 @@ export class GoalDetailComponent implements OnInit {
     return `${formattedHour}:${minutes} ${ampm}`;
   }
 
-  isWithinWindow(): boolean {
-    if (!this.goal || !this.goal.attendanceWindows || this.goal.attendanceWindows.length === 0) return true;
+  isWithinWindow(habit: Habit): boolean {
+    if (!this.goal) return true;
+
+    let windows = this.goal.attendanceLevel === 'HABIT' ? habit.attendanceWindows : this.goal.attendanceWindows;
+    
+    if (!windows || windows.length === 0) return true;
 
     const now = new Date();
     const currentMins = now.getHours() * 60 + now.getMinutes();
 
-    return this.goal.attendanceWindows.some(win => {
+    return windows.some(win => {
       const [startH, startM] = win.startTime.split(':').map(Number);
       const [endH, endM] = win.endTime.split(':').map(Number);
       const startMins = startH * 60 + startM;

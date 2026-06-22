@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import com.goalflow.dto.habit.AttendanceWindowResponse;
+import com.goalflow.enums.AttendanceLevel;
 
 @Data
 @Builder
@@ -28,5 +29,6 @@ public class GoalResponse {
     private LocalDateTime createdAt;
     private int habitCount;
     private double progressPercentage;
+    private AttendanceLevel attendanceLevel;
     private List<AttendanceWindowResponse> attendanceWindows;
 }

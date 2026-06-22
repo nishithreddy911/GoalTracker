@@ -92,8 +92,23 @@ import { GoalService } from '../../core/services/goal.service';
             </div>
           </div>
 
+          <!-- Section 2.5: Attendance Level -->
+          <div class="form-section">
+            <div class="section-label">
+              <span class="material-icons-outlined">settings</span>
+              Attendance Level
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Track attendance at</mat-label>
+              <mat-select formControlName="attendanceLevel" id="goal-attendance-level">
+                <mat-option value="GOAL">Goal Level (All habits share same windows)</mat-option>
+                <mat-option value="HABIT">Habit Level (Each habit has its own windows)</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
           <!-- Section 3: Attendance Windows -->
-          <div class="form-section" formArrayName="attendanceWindows">
+          <div class="form-section" formArrayName="attendanceWindows" *ngIf="form.get('attendanceLevel')?.value === 'GOAL'">
             <div class="section-label-row">
               <div class="section-label">
                 <span class="material-icons-outlined">schedule</span>
@@ -341,6 +356,7 @@ export class GoalCreateComponent {
       startDate: [new Date(), Validators.required],
       durationValue: [30, [Validators.required, Validators.min(1)]],
       durationUnit: ['DAYS', Validators.required],
+      attendanceLevel: ['GOAL', Validators.required],
       attendanceWindows: this.fb.array([])
     });
   }

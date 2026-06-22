@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -23,4 +24,6 @@ public class HabitResponse {
     private LocalDateTime createdAt;
     private double completionPercentage;
     private int currentStreak;
+    private String icon;
+    private List<AttendanceWindowResponse> attendanceWindows;
 }

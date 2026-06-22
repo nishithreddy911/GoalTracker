@@ -65,13 +65,15 @@ public class GoalService {
                 .durationValue(request.getDurationValue())
                 .durationUnit(request.getDurationUnit())
                 .status(initialStatus)
+                .attendanceLevel(request.getAttendanceLevel())
                 .build();
 
         // endDate is calculated in @PrePersist
         goal = goalRepository.save(goal);
 
         // Save attendance windows if provided
-        if (request.getAttendanceWindows() != null && !request.getAttendanceWindows().isEmpty()) {
+        if (request.getAttendanceLevel() == com.goalflow.enums.AttendanceLevel.GOAL &&
+            request.getAttendanceWindows() != null && !request.getAttendanceWindows().isEmpty()) {
             validateAndSaveWindows(goal, request.getAttendanceWindows());
         }
 
@@ -85,6 +87,10 @@ public class GoalService {
     @Transactional
     public GoalResponse setAttendanceWindows(Long userId, Long goalId, List<AttendanceWindowRequest> windowRequests) {
         Goal goal = findGoalByIdAndUser(goalId, userId);
+
+        if (goal.getAttendanceLevel() != com.goalflow.enums.AttendanceLevel.GOAL) {
+            throw new BadRequestException("Goal is set to Habit-level attendance.");
+        }
 
         if (attendanceWindowRepository.existsByGoalId(goalId)) {
             throw new BadRequestException("Attendance windows are already configured and cannot be changed.");
@@ -266,6 +272,7 @@ public class GoalService {
                 .status(goal.getStatus())
                 .createdAt(goal.getCreatedAt())
                 .habitCount(habitCount)
+                .attendanceLevel(goal.getAttendanceLevel())
                 .attendanceWindows(windowResponses)
                 .build();
     }

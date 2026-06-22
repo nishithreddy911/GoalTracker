@@ -11,6 +11,7 @@ import lombok.Data;
 import java.time.LocalDate;
 import java.util.List;
 import com.goalflow.dto.habit.AttendanceWindowRequest;
+import com.goalflow.enums.AttendanceLevel;
 
 @Data
 public class GoalRequest {
@@ -30,6 +31,9 @@ public class GoalRequest {
 
     @NotNull(message = "Duration unit is required")
     private DurationUnit durationUnit;
+
+    @NotNull(message = "Attendance level is required")
+    private AttendanceLevel attendanceLevel;
 
     @Valid
     private List<AttendanceWindowRequest> attendanceWindows;
